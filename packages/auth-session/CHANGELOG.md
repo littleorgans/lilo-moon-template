@@ -1,5 +1,13 @@
 # @littleorgans/auth-session
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @littleorgans/auth@0.3.1
+  - @littleorgans/auth-workos@0.3.1
+
 ## 0.3.0
 
 ### Patch Changes

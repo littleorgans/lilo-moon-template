@@ -1,5 +1,12 @@
 # @littleorgans/db-tools
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @littleorgans/db@0.3.1
+
 ## 0.3.0
 
 ### Patch Changes
