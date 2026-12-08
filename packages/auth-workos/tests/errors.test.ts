@@ -103,6 +103,14 @@ describe("translateWorkOSError", () => {
     ],
     ["provider", new GenericServerException(418, "teapot", {}, "request_teapot")],
     ["provider", new Error("socket closed")],
+    // The SDK wraps every fetch rejection the same way, so only a transport failure inside the
+    // wrapper may read as an outage. An API key that makes an invalid header is ours to fix.
+    [
+      "provider",
+      new Error("Unexpected error: TypeError: Headers.append: invalid header value", {
+        cause: new TypeError("Headers.append: invalid header value"),
+      }),
+    ],
     ["provider", "non-error rejection"],
   ] satisfies readonly (readonly [WorkOSAuthFailure, unknown])[])(
     "maps provider failure to %s",
