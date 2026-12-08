@@ -95,7 +95,7 @@ function recorder(
             id: "magic_01",
             userId: "user_01HBEQ",
             email: options.email,
-            expiresAt: "2026-08-23T02:00:00.000Z",
+            expiresAt: new Date("2026-08-23T02:00:00.000Z"),
             code: "123456",
           });
         },
@@ -119,7 +119,7 @@ function recorder(
           return Promise.resolve({
             id: "challenge_01",
             authenticationFactorId: options.authenticationFactorId,
-            expiresAt: "2026-08-23T02:00:00.000Z",
+            expiresAt: new Date("2026-08-23T02:00:00.000Z"),
           });
         },
         verifyChallenge(options) {

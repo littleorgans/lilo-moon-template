@@ -37,8 +37,8 @@ catalogs:
       specifier: ^5.1.2
       version: 5.1.2
     '@workos-inc/node':
-      specifier: 10.10.0
-      version: 10.10.0
+      specifier: 12.4.2
+      version: 12.4.2
     class-variance-authority:
       specifier: 0.7.1
       version: 0.7.1
@@ -326,7 +326,7 @@ importers:
     dependencies:
       '@workos-inc/node':
         specifier: 'catalog:'
-        version: 10.10.0
+        version: 12.4.2
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -478,7 +478,7 @@ importers:
         version: 24.19.4
       '@workos-inc/node':
         specifier: 'catalog:'
-        version: 10.10.0
+        version: 12.4.2
       jose:
         specifier: 'catalog:'
         version: 6.3.0
@@ -2856,8 +2856,8 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@workos-inc/node@10.10.0':
-    resolution: {integrity: sha512-qAf00a0DaIFD2yX4D11jCnMsk8w5FpE4Oif8EDBxGnPR1WNelqPeQqRrwX4/9xUpQV0asI6SFkdaffEj6IO33Q==}
+  '@workos-inc/node@12.4.2':
+    resolution: {integrity: sha512-1kRAnvVN/gAXUzwMy1X2SAD0c1kahXG+QeY4cnNkhwY0yc/XSy+dq8q1wbnJoOgYDgNQrUPvK5wpED1PCW7mWg==}
     engines: {node: '>=22.11.0'}
 
   ajv@8.20.0:
@@ -6616,7 +6616,7 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@workos-inc/node@10.10.0': {}
+  '@workos-inc/node@12.4.2': {}
 
   ajv@8.20.0:
     dependencies:

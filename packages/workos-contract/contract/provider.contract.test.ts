@@ -101,7 +101,7 @@ describe.skipIf(credentials === null)("WorkOS staging, as the auth packages use 
 
     expect(code.code).toMatch(/^\d{6}$/);
     expect((await admin.userManagement.getUser(userId)).email).toBe(email);
-    const lifetime = (Date.parse(code.expiresAt) - Date.parse(code.createdAt)) / 1000;
+    const lifetime = (code.expiresAt.getTime() - code.createdAt.getTime()) / 1000;
     expect(Math.round(lifetime)).toBe(CODE_LIFETIME_SECONDS);
   });
 

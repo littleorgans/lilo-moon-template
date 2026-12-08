@@ -24,7 +24,7 @@ catalog:
   "@types/react-dom": "^19.3.0"
   "@vitejs/plugin-react": "^6.3.1"
   "@vitest/coverage-v8": "^5.1.2"
-  "@workos-inc/node": "10.10.0"
+  "@workos-inc/node": "12.4.2"
   class-variance-authority: "0.7.1"
   clsx: "2.1.1"
   drizzle-kit: "0.31.11"

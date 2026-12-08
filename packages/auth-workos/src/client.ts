@@ -21,18 +21,19 @@ interface ProviderAuthentication {
   readonly refreshToken: string;
 }
 
+// The SDK deserializes API timestamps as Date objects (12.0.0 and later).
 interface ProviderMagicAuthCode {
   readonly id: string;
   readonly userId: string;
   readonly email: string;
-  readonly expiresAt: string;
+  readonly expiresAt: Date;
   readonly code: string;
 }
 
 interface ProviderMfaChallenge {
   readonly id: string;
   readonly authenticationFactorId: string;
-  readonly expiresAt?: string;
+  readonly expiresAt?: Date;
 }
 
 interface ProviderMfaVerification {

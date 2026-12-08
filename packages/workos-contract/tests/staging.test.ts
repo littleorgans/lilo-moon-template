@@ -62,7 +62,7 @@ describe("contract addresses", () => {
 interface User {
   readonly id: string;
   readonly email: string;
-  readonly createdAt: string;
+  readonly createdAt: Date;
 }
 
 function notFound(): Error {
@@ -97,8 +97,8 @@ function recordingAdmin(users: User[], organizations: Record<string, string>) {
 
 describe("cleanup", () => {
   const now = Date.parse("2026-09-24T12:00:00Z");
-  const old = new Date(now - STALE_AFTER_MS - 1).toISOString();
-  const recent = new Date(now - 1000).toISOString();
+  const old = new Date(now - STALE_AFTER_MS - 1);
+  const recent = new Date(now - 1000);
 
   it("deletes the personal organization, then the user, and tolerates either being gone", async () => {
     const { admin, deleted } = recordingAdmin([{ id: "user_a", email: "a@x", createdAt: recent }], {
