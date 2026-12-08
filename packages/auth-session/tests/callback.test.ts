@@ -156,6 +156,32 @@ const request = (query: string) => ({
   }),
 });
 
+/** An exchange that fails the way the vendor fails: a translated error carrying a reason. */
+function refusingAuth(reason: WorkOSAuthFailure): WorkOSAuth {
+  return {
+    ...authDouble().auth,
+    authenticateWithCode() {
+      return Promise.reject(
+        new WorkOSAuthError({ reason, message: "the vendor said no", cause: new Error("raw") }),
+      );
+    },
+  };
+}
+
+function exchangingAuth(): { auth: WorkOSAuth; calls: Call[] } {
+  const base = authDouble();
+  return {
+    calls: base.calls,
+    auth: {
+      ...base.auth,
+      authenticateWithCode(options) {
+        base.calls.push({ method: "authenticateWithCode", options });
+        return Promise.resolve(arrival);
+      },
+    },
+  };
+}
+
 describe("handleCallback", () => {
   const key = randomBytes(32);
   const issued = "the-issued-state";
@@ -171,32 +197,6 @@ describe("handleCallback", () => {
       signedInPath: "/app",
       log: (failure: CallbackFailure) => {
         logged.push(failure);
-      },
-    };
-  }
-
-  /** An exchange that fails the way the vendor fails: a translated error carrying a reason. */
-  function refusingAuth(reason: WorkOSAuthFailure): WorkOSAuth {
-    return {
-      ...authDouble().auth,
-      authenticateWithCode() {
-        return Promise.reject(
-          new WorkOSAuthError({ reason, message: "the vendor said no", cause: new Error("raw") }),
-        );
-      },
-    };
-  }
-
-  function exchangingAuth(): { auth: WorkOSAuth; calls: Call[] } {
-    const base = authDouble();
-    return {
-      calls: base.calls,
-      auth: {
-        ...base.auth,
-        authenticateWithCode(options) {
-          base.calls.push({ method: "authenticateWithCode", options });
-          return Promise.resolve(arrival);
-        },
       },
     };
   }

@@ -142,27 +142,28 @@ describe("with a real verifier", () => {
   });
 });
 
-describe("authorization", () => {
-  const verify: Verifier = async () => principal;
+const verifyPrincipal: Verifier = async () => principal;
 
+describe("authorization", () => {
   it("answers forbidden when the hook refuses an authenticated caller", async () => {
     const authorize = vi.fn(() => false);
     const incoming = request("Bearer a.b.c");
-    const result = await createAuthenticator({ verify, authorize })(incoming);
+    const result = await createAuthenticator({ verify: verifyPrincipal, authorize })(incoming);
     expect(rejectionOf(result)).toStrictEqual({ code: "forbidden" });
     expect(authorize).toHaveBeenCalledExactlyOnceWith(principal, incoming);
   });
 
   it("admits the caller when an async hook allows it", async () => {
-    const result = await createAuthenticator({ verify, authorize: async () => true })(
-      request("Bearer a.b.c"),
-    );
+    const result = await createAuthenticator({
+      verify: verifyPrincipal,
+      authorize: async () => true,
+    })(request("Bearer a.b.c"));
     expect(result).toStrictEqual({ ok: true, principal });
   });
 
   it("does not consult the hook for an unauthenticated request", async () => {
     const authorize = vi.fn(() => true);
-    await createAuthenticator({ verify, authorize })(request());
+    await createAuthenticator({ verify: verifyPrincipal, authorize })(request());
     expect(authorize).not.toHaveBeenCalled();
   });
 });

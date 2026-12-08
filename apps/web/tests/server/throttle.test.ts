@@ -34,6 +34,13 @@ function attempts(throttle: ReturnType<typeof memoryThrottle>, key: ThrottleKey,
   return Promise.all(Array.from({ length: times }, () => throttle(key, request)));
 }
 
+const fill = (throttle: ReturnType<typeof memoryThrottle>, count: number, from = 0) =>
+  Promise.all(
+    Array.from({ length: count }, (_, index) =>
+      throttle(address(`fill-${from + index}@example.com`), request),
+    ),
+  );
+
 describe("memoryThrottle", () => {
   it("allows a key its budget, then refuses until the window reopens", async () => {
     const time = clock();
@@ -151,13 +158,6 @@ describe("memoryThrottle", () => {
       set.mockRestore();
     }
   });
-
-  const fill = (throttle: ReturnType<typeof memoryThrottle>, count: number, from = 0) =>
-    Promise.all(
-      Array.from({ length: count }, (_, index) =>
-        throttle(address(`fill-${from + index}@example.com`), request),
-      ),
-    );
 
   // Rotating client addresses would otherwise grow the map with the request rate.
   it("caps the map by evicting the window opened longest ago", async () => {
