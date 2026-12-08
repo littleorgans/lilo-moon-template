@@ -1,6 +1,6 @@
 {
   "name": "@littleorgans/tsconfig",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "The strict TypeScript compiler options the littleorgans packages and applications build with.",
   "license": "MIT",
   "repository": {

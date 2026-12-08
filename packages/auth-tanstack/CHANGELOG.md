@@ -1,5 +1,14 @@
 # @littleorgans/auth-tanstack
 
+## 0.3.0
+
+### Patch Changes
+
+- Updated dependencies [[`d671f4c`](https://github.com/littleorgans/lilo-moon-template/commit/d671f4c145f35a1700232b1a3a468b4cb6cd82e8), [`1a199b6`](https://github.com/littleorgans/lilo-moon-template/commit/1a199b668b0fcdda04e7a1066535e28bf86c3f50)]:
+  - @littleorgans/auth@0.3.0
+  - @littleorgans/auth-session@0.3.0
+  - @littleorgans/auth-workos@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

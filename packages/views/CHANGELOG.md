@@ -1,5 +1,13 @@
 # @littleorgans/views
 
+## 0.3.0
+
+### Patch Changes
+
+- Updated dependencies [[`d671f4c`](https://github.com/littleorgans/lilo-moon-template/commit/d671f4c145f35a1700232b1a3a468b4cb6cd82e8)]:
+  - @littleorgans/ui@0.3.0
+  - @littleorgans/theme@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes
