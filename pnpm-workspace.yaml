@@ -23,7 +23,7 @@ catalog:
   "@types/react": "^19.3.3"
   "@types/react-dom": "^19.3.0"
   "@vitejs/plugin-react": "^6.3.1"
-  "@vitest/coverage-v8": "^4.1.12"
+  "@vitest/coverage-v8": "^5.1.2"
   "@workos-inc/node": "10.10.0"
   class-variance-authority: "0.7.1"
   clsx: "2.1.1"
@@ -47,7 +47,7 @@ catalog:
   tailwindcss: "4.3.5"
   typescript: "~7.0.2"
   vite: "^8.4.1"
-  vitest: "^4.1.12"
+  vitest: "^5.1.2"
   yaml: "2.9.1"
 
 # Libraries declare peer ranges rather than the app pin: a caret on the supported major, never an
@@ -68,7 +68,7 @@ catalogs:
   # vite-config/vitest types its defaults with Vitest's config types. Optional: a project that only
   # uses the Vite half never installs Vitest.
   vitest-peer:
-    vitest: "^4.1.0"
+    vitest: "^5.1.0"
   # packages/db exports Drizzle types, so a second drizzle-orm copy breaks consumer typechecks
   # (TS2345 on tx.execute). drizzle-orm is 0.x and breaks in minors, so the caret holds one minor;
   # published-shape installs the floor. pg is used only through Pool, but the named ESM import
