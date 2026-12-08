@@ -111,6 +111,17 @@ describe("the generated template", () => {
     expect(content("db/schema.sql", { database: true })).not.toContain("packages/db");
   });
 
+  // Vitest 5 and vite-config take Vite as a peer. A project without a web app has no other Vite,
+  // and its install fails under strictPeerDependencies unless the root brings one.
+  it("installs the Vite its root Vitest and vite-config take as a peer", () => {
+    for (const database of [true, false]) {
+      const tools = JSON.parse(content("package.json", { database })).devDependencies;
+      expect(tools).toHaveProperty("vitest", "catalog:");
+      expect(tools).toHaveProperty("@littleorgans/vite-config", "catalog:");
+      expect(tools).toHaveProperty("vite", "catalog:");
+    }
+  });
+
   it("writes each path once for every combination a project can choose", () => {
     for (const parts of CHOICES) {
       const paths = template()

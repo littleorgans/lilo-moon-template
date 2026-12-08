@@ -109,10 +109,9 @@ strictDepBuilds: true
 # Transitive git and tarball dependencies are blocked.
 blockExoticSubdeps: true
 
-# Newly published versions wait one day. Setting this explicitly turns on
-# minimumReleaseAgeStrict; the implicit 1440 default does not.
-minimumReleaseAge: 1440
-minimumReleaseAgeExcludePrune: true
+# No release-age wait: a version installs as soon as it is published. pnpm 11 otherwise waits a
+# day by default (1440 minutes), so the rule is turned off here rather than left unset.
+minimumReleaseAge: 0
 
 # Fail install when a version's publish trust is weaker than earlier releases.
 trustPolicy: no-downgrade

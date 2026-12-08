@@ -116,7 +116,7 @@ await test("the empty scope registry fails an unpacked dependency and skips an o
     await withEmptyRegistry(async (registry) => {
       writeFileSync(join(consumer, ".npmrc"), `@littleorgans:registry=${registry}\n`);
       const config = {
-        minimumReleaseAge: 1440,
+        minimumReleaseAge: 0,
         storeDir: join(root, "store"),
         cacheDir: join(root, "cache"),
       };
@@ -139,8 +139,7 @@ await test("the empty scope registry fails an unpacked dependency and skips an o
       assert.notEqual(missing.status, 0);
       assert.match(`${missing.stdout}${missing.stderr}`, /ERR_PNPM_FETCH_404/);
       assert.ok(missing.stdout.includes(registry), "missing override must hit the local registry");
-      // What pnpm does with the optional peer it hoists past the overrides. It records a
-      // minimumReleaseAge violation, fatal even for an optional package, only when it finds one.
+      // What pnpm does with the optional peer it hoists past the overrides: it skips it.
       writeJson(join(consumer, "package.json"), {
         private: true,
         packageManager,

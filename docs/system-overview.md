@@ -610,7 +610,7 @@ repository and create a default `lefthook.yml` there. Renovate (`renovate/base.j
 `scripts/tests/versions.test.mjs` enforce agreement between those pins.
 
 Supply-chain policy in `pnpm-workspace.yaml` covers several risks. Dependency lifecycle scripts are
-blocked unless allowed. Exotic transitive sources are blocked, and new versions wait 24 hours.
+blocked unless allowed. Exotic transitive sources are blocked.
 Install fails when a version's publish trust is weaker than earlier releases. `pnpm audit` fails
 on high advisories unless an ignore entry carries a reason and an expiry that
 `scripts/check-security.mjs` validates.

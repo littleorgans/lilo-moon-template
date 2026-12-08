@@ -30,6 +30,7 @@
     "publint": "0.3.25",
     "secretlint": "14.1.0",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:",
     "yaml": "catalog:"
   },

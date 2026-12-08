@@ -53,8 +53,7 @@ test in `scripts/tests/integration/projects.test.mjs`, including concurrent crea
 from a real checkout took 17 s and produced a project that passed 47 Moon tasks.
 
 **6. The supply-chain posture is strong for a template.** Configuration in `pnpm-workspace.yaml`
-blocks dependency lifecycle scripts and exotic transitive sources, and makes new versions wait 24
-hours. Install fails when a version's publish trust is weaker than earlier releases. Audit ignores
+blocks dependency lifecycle scripts and exotic transitive sources. Install fails when a version's publish trust is weaker than earlier releases. Audit ignores
 require a GHSA id, a reason and an expiry, validated by `scripts/check-security.mjs`. GitHub Actions
 are pinned by SHA. The TypeScript and tsgolint pins are a gate, not a convention
 (`root:tsgolint-lockstep`).
