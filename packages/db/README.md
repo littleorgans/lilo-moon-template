@@ -24,10 +24,10 @@ them the query results this package exposes widen to `any` without an error.
 ## Use it
 
 ```ts
-import { loadServiceConfig } from "@littleorgans/auth-http";
-import { createDatabase } from "@littleorgans/db";
 import * as schema from "@acme/drizzle-schema";
 import { accounts } from "@acme/drizzle-schema";
+import { loadServiceConfig } from "@littleorgans/auth-http";
+import { createDatabase } from "@littleorgans/db";
 
 const config = loadServiceConfig();
 const database = createDatabase({ connectionString: config.databaseUrl, schema });

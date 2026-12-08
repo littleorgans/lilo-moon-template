@@ -568,6 +568,15 @@ describe("redirects, through the real fetch", () => {
   });
 });
 
+async function nearing(secondsLeft: number) {
+  const accessToken = await provider.sign(secondsLeft);
+  const renewed: Authentication = { ...renewal, accessToken: await provider.sign(300) };
+  const request = jarWith({
+    [SESSION_COOKIE]: seal(cookieKey, { accessToken, refreshToken: "refresh-1" }),
+  });
+  return { accessToken, renewed, request };
+}
+
 // The token is forwarded, so one with seconds left would expire at the service. `readUserAccess`
 // reads it through the same margin as `readAccess`, and falls back the same way.
 describe("a token near its expiry", () => {
@@ -576,15 +585,6 @@ describe("a token near its expiry", () => {
     vi.useRealTimers();
     expect(refreshesInFlight()).toBe(0);
   });
-
-  async function nearing(secondsLeft: number) {
-    const accessToken = await provider.sign(secondsLeft);
-    const renewed: Authentication = { ...renewal, accessToken: await provider.sign(300) };
-    const request = jarWith({
-      [SESSION_COOKIE]: seal(cookieKey, { accessToken, refreshToken: "refresh-1" }),
-    });
-    return { accessToken, renewed, request };
-  }
 
   it("is sent as it is when it is outside the margin", async () => {
     const { accessToken, request } = await nearing(REFRESH_MARGIN_SECONDS + 1);

@@ -556,7 +556,7 @@ Run on 2026-09-23 in the `docs/system-overview` worktree and disposable director
   - with `skipLibCheck: false`, zero errors in `@lilo-moon/*` files; the only errors are in
     drizzle-orm's own declarations.
 - **Skew case.** With drizzle-orm 0.44.7 in the consumer, `tx.execute(sql\`select 1\`)`fails
-with`TS2345`. npm nested drizzle-orm 0.45.2 under `@lilo-moon/db`.
+  with`TS2345`. npm nested drizzle-orm 0.45.2 under `@lilo-moon/db`.
 - **Standalone service.** `node:http` with the packed `auth` and `db`, a local JWKS, and Postgres
   17 with both migrations applied and a `svc` login role granted `authenticated`:
   - valid tokens for `org_a` and `org_b` each returned 200 and only their own `accounts` row;

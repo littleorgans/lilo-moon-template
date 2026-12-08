@@ -51,7 +51,8 @@ function magicAuthCodeFrom(
     id: response.id,
     userId: response.userId,
     email: response.email,
-    expiresAt: response.expiresAt,
+    // The public types keep the ISO 8601 string the API sends; the SDK hands back a Date.
+    expiresAt: response.expiresAt.toISOString(),
   };
 }
 
@@ -61,7 +62,7 @@ function mfaChallengeFrom(
   return {
     id: response.id,
     authenticationFactorId: response.authenticationFactorId,
-    expiresAt: response.expiresAt ?? null,
+    expiresAt: response.expiresAt?.toISOString() ?? null,
   };
 }
 
