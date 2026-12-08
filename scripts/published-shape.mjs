@@ -413,10 +413,10 @@ function consumerDependencies(packages) {
   return dependencies;
 }
 
-const capture = (cwd, command, args) =>
+const capture = (cwd, command, args, environment = env) =>
   spawnSync(command, args, {
     cwd,
-    env,
+    env: environment,
     encoding: "utf8",
     timeout: 10 * 60_000,
     killSignal: "SIGKILL",
@@ -741,16 +741,24 @@ function generateConsumerSchema(root, installed) {
   // PATH cannot choose a version without it.
   cpSync(join(source, ".prototools"), join(root, ".prototools"));
   const out = join(root, "db/drizzle/_generated");
+  // proto loads the Atlas plugin from a trusted .prototools only, and outside CI it trusts none.
+  // The environment drops CI and every PROTO_ variable, so trust this consumer's copy alone.
+  const trusted = { ...env, PROTO_TRUSTED_PATHS: root };
   succeeded(
-    capture(root, join(root, "node_modules/.bin/db-tools"), [
-      "drizzle-generate",
-      "--migrations",
-      join(installed, "migrations"),
-      "--out",
-      out,
-      "--root",
-      source,
-    ]),
+    capture(
+      root,
+      join(root, "node_modules/.bin/db-tools"),
+      [
+        "drizzle-generate",
+        "--migrations",
+        join(installed, "migrations"),
+        "--out",
+        out,
+        "--root",
+        source,
+      ],
+      trusted,
+    ),
     "db-tools drizzle-generate",
   );
   const schema = readFileSync(join(out, "schema.ts"), "utf8");
