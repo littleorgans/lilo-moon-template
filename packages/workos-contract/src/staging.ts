@@ -75,7 +75,7 @@ export interface StagingAdmin {
     deleteUser(userId: string): Promise<void>;
     listUsers(options: { readonly limit: number }): Promise<{
       autoPagination(): Promise<
-        readonly { readonly id: string; readonly email: string; readonly createdAt: string }[]
+        readonly { readonly id: string; readonly email: string; readonly createdAt: Date }[]
       >;
     }>;
   };
@@ -143,7 +143,7 @@ export async function sweepStale(admin: StagingAdmin, now = Date.now()): Promise
   const users = await (await admin.userManagement.listUsers({ limit: 100 })).autoPagination();
   const stale = users
     .filter((user) => user.email.endsWith(`@${CONTRACT_EMAIL_DOMAIN}`))
-    .filter((user) => now - Date.parse(user.createdAt) > STALE_AFTER_MS)
+    .filter((user) => now - user.createdAt.getTime() > STALE_AFTER_MS)
     .map((user) => user.id);
   await removeUsers(admin, stale);
   return stale.length;

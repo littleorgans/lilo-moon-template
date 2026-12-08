@@ -37,7 +37,7 @@
   response assertions that assumed every failure page was 400.
 
   Email-code sign-in failures get their own report, `EmailFailure` (`kind: "email"`, with `step:
-"start"` or `"verify"`), instead of reusing `kind: "callback"`. `AuthFailureReport` gains it, and
+  "start"` or `"verify"`), instead of reusing `kind: "callback"`. `AuthFailureReport` gains it, and
   `EmailStartDeps.log` and `EmailVerifyDeps.log` take it. The default sink, `reportAuthFailure`,
   writes `auth.email.failed` with a `step` field for them, where it wrote `auth.callback.failed`.
   Action required if an alert or a query matches `auth.callback.failed` to catch email failures, or if

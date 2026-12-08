@@ -8,6 +8,8 @@ import { recordingLog } from "../support.ts";
 
 const withCode = (code: unknown) => Object.assign(new Error("boom"), { code });
 
+const failed = (code: string) => new DrizzleQueryError("select 1", [], withCode(code));
+
 describe("isUnavailable", () => {
   it.each(["ECONNREFUSED", "ETIMEDOUT", "EAI_AGAIN", "57P01", "57P03", "53300", "08006", "08001"])(
     "is true for %s",
@@ -31,7 +33,6 @@ describe("isUnavailable", () => {
   // Every query error reaches the handler this way, so a code read only from the top would miss all
   // of them.
   it("reads the driver's code through Drizzle's query error", () => {
-    const failed = (code: string) => new DrizzleQueryError("select 1", [], withCode(code));
     expect(isUnavailable(failed("57P01"))).toBe(true);
     expect(isUnavailable(failed("23505"))).toBe(false);
   });

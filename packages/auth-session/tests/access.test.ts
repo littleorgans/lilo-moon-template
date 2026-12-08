@@ -754,30 +754,30 @@ describe("a token near its expiry", () => {
     });
   });
 
-  describe("concurrent requests inside the margin", () => {
-    // Real signatures are checked off the main thread, and may take longer than a turn. A reader
-    // still verifying when the shared call settles would start a call of its own, as it should, so
-    // the tests wait until every reader has verified before settling it.
-    function counted(count: number): { verify: Verifier; allVerified: () => Promise<void> } {
-      let done = 0;
-      const verifiedAll = Promise.withResolvers<void>();
-      return {
-        verify: async (token) => {
-          try {
-            return await verify(token);
-          } finally {
-            done += 1;
-            if (done === count) verifiedAll.resolve();
-          }
-        },
-        // Then a full turn, as above, for the last reader to get from its verification to the call.
-        allVerified: async () => {
-          await verifiedAll.promise;
-          await nextTurn(0);
-        },
-      };
-    }
+  // Real signatures are checked off the main thread, and may take longer than a turn. A reader
+  // still verifying when the shared call settles would start a call of its own, as it should, so
+  // the tests wait until every reader has verified before settling it.
+  function counted(count: number): { verify: Verifier; allVerified: () => Promise<void> } {
+    let done = 0;
+    const verifiedAll = Promise.withResolvers<void>();
+    return {
+      verify: async (token) => {
+        try {
+          return await verify(token);
+        } finally {
+          done += 1;
+          if (done === count) verifiedAll.resolve();
+        }
+      },
+      // Then a full turn, as above, for the last reader to get from its verification to the call.
+      allVerified: async () => {
+        await verifiedAll.promise;
+        await nextTurn(0);
+      },
+    };
+  }
 
+  describe("concurrent requests inside the margin", () => {
     it("make one provider call and each write the new pair", async () => {
       const { request, renewal } = await nearing(10);
       const pending = deferred();

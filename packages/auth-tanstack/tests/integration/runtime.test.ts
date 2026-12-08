@@ -157,6 +157,13 @@ describe("completeSignIn", () => {
   });
 });
 
+const emailPost = () =>
+  new Request(`${origin}/api/auth/email`, {
+    method: "POST",
+    headers: { origin },
+    body: new URLSearchParams({ email: "owner@example.com", code: "123456" }),
+  });
+
 describe("the email handlers through the runtime", () => {
   // Each refusal fires before any provider call, so the wiring is proven without a network. The
   // handler order itself is @littleorgans/auth-session's to prove.
@@ -213,15 +220,9 @@ describe("the email handlers through the runtime", () => {
     const present: Record<string, string> = {};
     const runtime = runtimeWith(jarWith(present).jar, "GoogleOAuth", refuseAll);
     present[`${runtime.services().config.cookieNamespace}_${EMAIL_COOKIE}`] = "owner@example.com";
-    const post = () =>
-      new Request(`${origin}/api/auth/email`, {
-        method: "POST",
-        headers: { origin },
-        body: new URLSearchParams({ email: "owner@example.com", code: "123456" }),
-      });
     const statuses = [
-      (await runtime.sendEmailCode({ request: post() })).status,
-      (await runtime.verifyEmailCode({ request: post() })).status,
+      (await runtime.sendEmailCode({ request: emailPost() })).status,
+      (await runtime.verifyEmailCode({ request: emailPost() })).status,
     ];
     expect(statuses).toStrictEqual([429, 429]);
     expect(asked.map((key) => key.step)).toStrictEqual(["email-start", "email-verify"]);
@@ -356,44 +357,44 @@ function mint(claims: Readonly<Record<string, unknown>>): string {
 
 const service = "https://api.example.com";
 
+/** A runtime holding a session whose token the real verifier accepts, and what reached the wire. */
+function signedInRuntime(serviceOrigins?: readonly ServiceOrigin[]) {
+  const present: Record<string, string> = {};
+  const runtime = createAuthRuntime({
+    provider: "GoogleOAuth",
+    signedInPath: "/app",
+    organizationPolicy: "personal",
+    codeEntryPath: "/verify-email",
+    throttle: allowAll,
+    env,
+    cookies: jarWith(present).jar,
+    ...(serviceOrigins === undefined ? {} : { serviceOrigins }),
+  });
+  const { config } = runtime.services();
+  const token = mint({
+    iss: config.issuer,
+    sub: "user_01HBEQ",
+    org_id: "org_01M0",
+    exp: Math.floor(Date.now() / 1000) + 300,
+  });
+  present[`${config.cookieNamespace}_${SESSION_COOKIE}`] = seal(config.cookieKey, {
+    accessToken: token,
+    refreshToken: "r",
+  });
+  const sent: { url: string; authorization: string | null }[] = [];
+  vi.stubGlobal("fetch", (input: string | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url === config.jwksUri) return Promise.resolve(Response.json({ keys: [jwk] }));
+    sent.push({ url, authorization: new Headers(init?.headers).get("authorization") });
+    return Promise.resolve(new Response("ok"));
+  });
+  return { runtime, token, sent };
+}
+
 describe("asUser", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
-
-  /** A runtime holding a session whose token the real verifier accepts, and what reached the wire. */
-  function signedInRuntime(serviceOrigins?: readonly ServiceOrigin[]) {
-    const present: Record<string, string> = {};
-    const runtime = createAuthRuntime({
-      provider: "GoogleOAuth",
-      signedInPath: "/app",
-      organizationPolicy: "personal",
-      codeEntryPath: "/verify-email",
-      throttle: allowAll,
-      env,
-      cookies: jarWith(present).jar,
-      ...(serviceOrigins === undefined ? {} : { serviceOrigins }),
-    });
-    const { config } = runtime.services();
-    const token = mint({
-      iss: config.issuer,
-      sub: "user_01HBEQ",
-      org_id: "org_01M0",
-      exp: Math.floor(Date.now() / 1000) + 300,
-    });
-    present[`${config.cookieNamespace}_${SESSION_COOKIE}`] = seal(config.cookieKey, {
-      accessToken: token,
-      refreshToken: "r",
-    });
-    const sent: { url: string; authorization: string | null }[] = [];
-    vi.stubGlobal("fetch", (input: string | URL, init?: RequestInit) => {
-      const url = String(input);
-      if (url === config.jwksUri) return Promise.resolve(Response.json({ keys: [jwk] }));
-      sent.push({ url, authorization: new Headers(init?.headers).get("authorization") });
-      return Promise.resolve(new Response("ok"));
-    });
-    return { runtime, token, sent };
-  }
 
   // Proves the runtime hands the reader the configured origins, the verifier and the key: the
   // token that proved the session is the one the service receives.
