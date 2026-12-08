@@ -19,7 +19,6 @@
     "@littleorgans/oxlint-config": "workspace:*",
     "@littleorgans/tsconfig": "workspace:*",
     "@littleorgans/vite-config": "workspace:*",
-    "@secretlint/secretlint-rule-preset-recommend": "13.0.4",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "drizzle-orm": "catalog:",
@@ -29,7 +28,7 @@
     "oxlint-tsgolint": "7.0.2009",
     "pg": "catalog:",
     "publint": "0.3.25",
-    "secretlint": "13.0.4",
+    "secretlint": "14.1.0",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "yaml": "catalog:"
