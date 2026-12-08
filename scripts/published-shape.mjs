@@ -432,14 +432,13 @@ function succeeded(result, description) {
   return output;
 }
 
-// No lifecycle scripts, and nothing published in the last day, as this workspace's pnpm allows.
+// No lifecycle scripts, as this workspace's pnpm allows.
 const npmInstall = (root) =>
   capture(root, "npm", [
     "install",
     "--no-audit",
     "--no-fund",
     "--ignore-scripts",
-    "--min-release-age=1",
     "--prefer-offline",
   ]);
 
