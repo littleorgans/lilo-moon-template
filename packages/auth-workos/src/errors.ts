@@ -77,15 +77,30 @@ function mapped(
   });
 }
 
-export function translateWorkOSError(error: unknown): WorkOSAuthError {
+/** A request that got no answer: the network failed, or it was aborted or timed out. */
+function isTransportFailure(error: unknown): error is Error {
   if (
     error instanceof TypeError &&
     /fetch failed|failed to fetch|network request failed/i.test(error.message)
   ) {
+    return true;
+  }
+  return error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError");
+}
+
+export function translateWorkOSError(error: unknown): WorkOSAuthError {
+  // The SDK rewraps a fetch that rejects as `Error("Unexpected error: ...")`, keeping the original
+  // as its cause, so the transport failure is found one level down. Read by type, never by the
+  // wrapper's text: a TypeError that is not a transport failure, such as an API key that makes an
+  // invalid header, stays `provider`.
+  if (isTransportFailure(error) || (error instanceof Error && isTransportFailure(error.cause))) {
     return mapped(error, "unavailable");
   }
-  if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
-    return mapped(error, "unavailable");
+  if (error instanceof OauthException && error.status === 408) {
+    // The SDK's own request timeout (60 seconds by default) arrives as an OauthException with
+    // status 408, because the body it invents carries an `error` field. It is the provider not
+    // answering, not a refusal, so it must not end the session as `unauthorized` would.
+    return mapped(error, "unavailable", error.requestID);
   }
   if (error instanceof AuthenticationException) {
     return mapped(

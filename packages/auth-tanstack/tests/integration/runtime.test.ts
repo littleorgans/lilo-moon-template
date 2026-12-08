@@ -448,3 +448,74 @@ describe("asUser", () => {
     expect(await runtime.asUser()).toStrictEqual({ status: "ended" });
   });
 });
+
+// The runtime builds the real WorkOS SDK, so these reach the refresh through its HTTP client and
+// error wrapping rather than a provider double: the shapes it throws are what was misread. Only
+// fetch is answered here, and the SDK's own timers (its retry sleeps and its 60-second request
+// timeout) are faked so the outage plays out without the wait.
+describe("a refresh WorkOS does not answer", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  const outages: readonly (readonly [string, (signal: AbortSignal) => Promise<Response>])[] = [
+    // What undici throws when the host cannot be reached. The SDK rewraps it as a plain Error.
+    ["cannot be reached", () => Promise.reject(new TypeError("fetch failed"))],
+    // A request that hangs until the SDK aborts it, rejecting as fetch does with the abort reason.
+    // The SDK turns that into a 408.
+    [
+      "times out",
+      (signal) =>
+        new Promise((_, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason));
+        }),
+    ],
+  ];
+
+  it.each(outages)("keeps an expired session for a retry when WorkOS %s", async (_, workos) => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const reports: AuthFailureReport[] = [];
+    const present: Record<string, string> = {};
+    const { jar, cleared } = jarWith(present);
+    const runtime = createAuthRuntime({
+      provider: "GoogleOAuth",
+      signedInPath: "/app",
+      organizationPolicy: "personal",
+      codeEntryPath: "/verify-email",
+      throttle: allowAll,
+      env,
+      cookies: jar,
+      log: (failure) => reports.push(failure),
+    });
+    const { config } = runtime.services();
+    present[`${config.cookieNamespace}_${SESSION_COOKIE}`] = seal(config.cookieKey, {
+      accessToken: mint({
+        iss: config.issuer,
+        sub: "user_01HBEQ",
+        org_id: "org_01M0",
+        exp: Math.floor(Date.now() / 1000) - 60,
+      }),
+      refreshToken: "r",
+    });
+    vi.stubGlobal("fetch", (input: string | URL, init?: RequestInit) => {
+      if (String(input) === config.jwksUri) return Promise.resolve(Response.json({ keys: [jwk] }));
+      if (init?.signal === undefined || init.signal === null) throw new Error("unsignalled fetch");
+      return workos(init.signal);
+    });
+
+    const access = runtime.access();
+    // Verification resolves on real I/O between the SDK's timers, so the clock is advanced until
+    // the reader has classified the failure, which it logs before it returns.
+    await vi.waitFor(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(reports).toHaveLength(1);
+    });
+
+    expect(await access).toStrictEqual({ status: "unavailable" });
+    expect(cleared).toStrictEqual([]);
+    expect(reports).toMatchObject([
+      { kind: "token", reason: "unavailable", status: "unavailable" },
+    ]);
+  });
+});
